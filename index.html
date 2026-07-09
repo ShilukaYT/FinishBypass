@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Xác thực thành công - Hieu GL Lite</title>
+    <style>
+        body {
+            background: #121212;
+            color: white;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            text-align: center;
+        }
+
+        .loader {
+            border: 4px solid rgba(255, 255, 255, 0.1);
+            border-left-color: #FFB700;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .btn-retry {
+            padding: 12px 24px;
+            background: #FFB700;
+            color: #121212;
+            border: none;
+            border-radius: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+            text-decoration: none;
+            display: inline-block;
+        }
+    </style>
+</head>
+<body>
+    <div id="loading" class="loader"></div>
+    <h2 id="status-title">Đang xác thực...</h2>
+    <p id="status-desc">Hệ thống đang mở ứng dụng. Bạn có thể đóng tab này an toàn.</p>
+    <button id="btn-open" class="btn-retry" style="display: none;" onclick="requestOpenApp()">MỞ ỨNG DỤNG LẠI</button>
+
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const token = urlParams.get('token');
+
+        // Xóa tham số token trên thanh địa chỉ để bảo mật và làm sạch URL
+        if (token) {
+            const cleanUrl = window.location.protocol + "//" + window.location.host + window.location.pathname;
+            window.history.replaceState({}, document.title, cleanUrl);
+        }
+
+        function requestOpenApp() {
+            if (token) {
+                window.location.href = "hieugllite://bypass?token=" + token;
+            }
+        }
+
+        if (token) {
+            document.getElementById("status-title").innerText = "Xác thực hoàn tất!";
+            document.getElementById("btn-open").style.display = "inline-block";
+            document.getElementById("loading").style.display = "none";
+            requestOpenApp();
+            
+            // Tự động đóng tab sau 2 giây nếu được phép
+            setTimeout(() => {
+                try { window.close(); } catch(e) {}
+            }, 2000);
+        } else {
+            document.getElementById("status-title").innerText = "Lỗi xác thực";
+            document.getElementById("status-title").style.color = "#ED4245";
+            document.getElementById("status-desc").innerText = "Không tìm thấy token hợp lệ.";
+            document.getElementById("loading").style.display = "none";
+        }
+    </script>
+</body>
+</html>
