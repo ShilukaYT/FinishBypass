@@ -75,10 +75,10 @@
             document.getElementById("loading").style.display = "none";
             requestOpenApp();
             
-            // Tự động đóng tab sau 2 giây nếu được phép
+            // Tự động đóng tab sau 30 giây nếu được phép
             setTimeout(() => {
                 try { window.close(); } catch(e) {}
-            }, 2000);
+            }, 30000);
         } else {
             document.getElementById("status-title").innerText = "Lỗi xác thực";
             document.getElementById("status-title").style.color = "#ED4245";
