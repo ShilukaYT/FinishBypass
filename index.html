@@ -3,11 +3,35 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Xác thực thành công - Hieu GL Lite</title>
+    <title>Hieu GL Lite app Portal</title>
     <style>
+        :root {
+            --bg-color: #121212;
+            --text-color: #ffffff;
+            --subtext-color: #b0bec5;
+            --loader-border: rgba(255, 255, 255, 0.15);
+            --loader-spin: #FFB700;
+            --btn-bg: #FFB700;
+            --btn-text: #121212;
+            --btn-hover: #ffc125;
+        }
+
+        @media (prefers-color-scheme: light) {
+            :root {
+                --bg-color: #FAFAFC;
+                --text-color: #141414;
+                --subtext-color: #555555;
+                --loader-border: rgba(0, 0, 0, 0.1);
+                --loader-spin: #007AFF;
+                --btn-bg: #007AFF;
+                --btn-text: #ffffff;
+                --btn-hover: #0056b3;
+            }
+        }
+
         body {
-            background: #121212;
-            color: white;
+            background: var(--bg-color);
+            color: var(--text-color);
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             display: flex;
             flex-direction: column;
@@ -16,11 +40,16 @@
             height: 100vh;
             margin: 0;
             text-align: center;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        #status-desc {
+            color: var(--subtext-color);
         }
 
         .loader {
-            border: 4px solid rgba(255, 255, 255, 0.1);
-            border-left-color: #FFB700;
+            border: 4px solid var(--loader-border);
+            border-left-color: var(--loader-spin);
             border-radius: 50%;
             width: 50px;
             height: 50px;
@@ -34,9 +63,9 @@
         }
 
         .btn-retry {
-            padding: 12px 24px;
-            background: #FFB700;
-            color: #121212;
+            padding: 12px 28px;
+            background: var(--btn-bg);
+            color: var(--btn-text);
             border: none;
             border-radius: 20px;
             font-weight: bold;
@@ -44,6 +73,13 @@
             margin-top: 20px;
             text-decoration: none;
             display: inline-block;
+            transition: transform 0.2s, background 0.2s;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+        }
+
+        .btn-retry:hover {
+            transform: scale(1.05);
+            background: var(--btn-hover);
         }
     </style>
 </head>
@@ -56,6 +92,42 @@
     <script>
         const urlParams = new URLSearchParams(window.location.search);
         const token = urlParams.get('token');
+
+        // Kiểm tra ngôn ngữ trình duyệt: Dùng Tiếng Việt nếu ngôn ngữ bắt đầu bằng 'vi', còn lại tự động áp dụng Tiếng Anh
+        const userLang = (navigator.language || navigator.userLanguage || '').toLowerCase();
+        const isVi = userLang.startsWith('vi');
+
+        const i18n = {
+            vi: {
+                title: "Hieu GL Lite app Portal",
+                authProgressTitle: "Đang hoàn tất vượt link...",
+                authProgressDesc: "Hệ thống đang mở ứng dụng. Bạn có thể đóng tab này an toàn.",
+                authSuccessTitle: "Hoàn tất vượt link!",
+                authErrorTitle: "Lỗi vượt link",
+                authErrorDesc: "Không tìm thấy token hợp lệ.",
+                btnReopen: "MỞ ỨNG DỤNG LẠI"
+            },
+            en: {
+                title: "Hieu GL Lite App Portal",
+                authProgressTitle: "Finishing bypassing...",
+                authProgressDesc: "Opening the application. You can safely close this tab.",
+                authSuccessTitle: "Bypassing Complete!",
+                authErrorTitle: "Bypassing Error",
+                authErrorDesc: "No valid token found.",
+                btnReopen: "REOPEN APPLICATION"
+            }
+        };
+
+        const t = isVi ? i18n.vi : i18n.en;
+
+        // Cập nhật ngôn ngữ html & title trang
+        document.documentElement.lang = isVi ? 'vi' : 'en';
+        document.title = t.title;
+
+        // Khởi tạo giao diện theo ngôn ngữ
+        document.getElementById("status-title").innerText = t.authProgressTitle;
+        document.getElementById("status-desc").innerText = t.authProgressDesc;
+        document.getElementById("btn-open").innerText = t.btnReopen;
 
         // Xóa tham số token trên thanh địa chỉ để bảo mật và làm sạch URL
         if (token) {
@@ -70,7 +142,8 @@
         }
 
         if (token) {
-            document.getElementById("status-title").innerText = "Xác thực hoàn tất!";
+            document.getElementById("status-title").innerText = t.authSuccessTitle;
+            document.getElementById("status-desc").innerText = t.authProgressDesc;
             document.getElementById("btn-open").style.display = "inline-block";
             document.getElementById("loading").style.display = "none";
             requestOpenApp();
@@ -80,9 +153,9 @@
                 try { window.close(); } catch(e) {}
             }, 30000);
         } else {
-            document.getElementById("status-title").innerText = "Lỗi xác thực";
+            document.getElementById("status-title").innerText = t.authErrorTitle;
             document.getElementById("status-title").style.color = "#ED4245";
-            document.getElementById("status-desc").innerText = "Không tìm thấy token hợp lệ.";
+            document.getElementById("status-desc").innerText = t.authErrorDesc;
             document.getElementById("loading").style.display = "none";
         }
     </script>
